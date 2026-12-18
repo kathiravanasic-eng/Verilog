@@ -1,0 +1,50 @@
+// 3:8 Decoder Module
+module decoder_3to8 (
+    input  [2:0] in,
+    output [7:0] m
+);
+    assign m[0] = ~in[2] & ~in[1] & ~in[0];
+    assign m[1] = ~in[2] & ~in[1] &  in[0];
+    assign m[2] = ~in[2] &  in[1] & ~in[0];
+    assign m[3] = ~in[2] &  in[1] &  in[0];
+    assign m[4] =  in[2] & ~in[1] & ~in[0];
+    assign m[5] =  in[2] & ~in[1] &  in[0];
+    assign m[6] =  in[2] &  in[1] & ~in[0];
+    assign m[7] =  in[2] &  in[1] &  in[0];
+endmodule
+
+// 4:2 Binary Encoder Module
+module encoder_4to2 (
+    input  [3:0] i,
+    output [1:0] y
+);
+    assign y[1] = i[3] | i[2]; // Carry-out (MSB)
+    assign y[0] = i[3] | i[1]; // Sum (LSB)
+endmodule
+
+// Top-Level Full Adder Module
+module full_adder_encoder (
+    input  a, b, cin,
+    output sum, cout
+);
+    wire [7:0] m;
+    wire [3:0] enc_in;
+
+    // Instantiate 3:8 Decoder to generate minterms
+    decoder_3to8 dec (
+        .in({a, b, cin}),
+        .m(m)
+    );
+
+    // Group minterms by output weight {cout, sum}
+    assign enc_in[0] = m[0];               // Output = 00
+    assign enc_in[1] = m[1] | m[2] | m[4]; // Output = 01
+    assign enc_in[2] = m[3] | m[5] | m[6]; // Output = 10
+    assign enc_in[3] = m[7];               // Output = 11
+
+    // Instantiate 4:2 Encoder to generate {cout, sum}
+    encoder_4to2 enc (
+        .i(enc_in),
+        .y({cout, sum})
+    );
+endmodule
