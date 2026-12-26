@@ -1,0 +1,59 @@
+//Design 
+module dff_sync_reset (
+    input wire clk,
+    input wire rst,
+    input wire d,
+    output reg q
+);
+    always @(posedge clk) begin
+        if (rst)
+            q <= 1'b0;
+        else
+            q <= d;
+    end
+endmodule
+
+
+
+
+//Test bench 
+
+
+module tb_dff_sync_reset;
+    reg clk;
+    reg rst;
+    reg d;
+    wire q;
+
+    dff_sync_reset uut (
+        .clk(clk),
+        .rst(rst),
+        .d(d),
+        .q(q)
+    );
+
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+
+    initial begin
+        $monitor("Time=%0t | rst=%b d=%b | q=%b", $time, rst, d, q);
+        rst = 1;
+        d = 0;
+        #12;
+        rst = 0;
+        d = 1;
+        #10;
+        d = 0;
+        #10;
+        d = 1;
+        #10;
+        rst = 1;
+        #10;
+        rst = 0;
+        d = 1;
+        #10;
+        $finish;
+    end
+endmodule
